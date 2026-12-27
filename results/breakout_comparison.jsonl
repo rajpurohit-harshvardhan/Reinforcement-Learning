@@ -1,0 +1,19 @@
+{"kind": "baseline", "policy": "random", "scores": [1, 0, 2, 3, 0, 2, 2, 1, 1, 4, 5, 2, 0, 0, 3, 1, 2, 1, 2, 1, 1, 1, 1, 0, 2, 2, 0, 0, 0, 0]}
+{"kind": "baseline", "policy": "greedy", "scores": [29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 34, 29, 29, 29, 29, 29, 29, 29, 29, 29, 34, 29, 29, 29, 29, 29, 29]}
+{"kind": "baseline", "policy": "rules+kicks", "scores": [843, 474, 420, 425, 428, 406, 423, 413, 423, 421, 418, 402, 424, 349, 423, 408, 425, 433, 446, 432, 458, 403, 446, 330, 402, 410, 423, 422, 427, 428]}
+{"kind": "baseline", "policy": "rules", "scores": [287, 287, 287, 287, 287, 287, 287, 197, 287, 287, 287, 287, 287, 197, 287, 287, 287, 197, 287, 287, 287, 287, 287, 197, 287, 287, 287, 287, 287, 197]}
+{"kind": "train", "schedule": "script", "behaviour": "qtable", "seed": 2, "episodes": 1000, "scores": [5, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5]}
+{"kind": "train", "schedule": "script", "behaviour": "qtable", "seed": 2, "episodes": 1000, "training": true, "best": 23.0, "last_500_median": 6.0, "last_500_best": 23.0, "training_games_400": 0}
+{"kind": "train", "schedule": "script", "behaviour": "qtable", "seed": 0, "episodes": 1000, "scores": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]}
+{"kind": "train", "schedule": "script", "behaviour": "qtable", "seed": 0, "episodes": 1000, "training": true, "best": 24.0, "last_500_median": 6.0, "last_500_best": 24.0, "training_games_400": 0}
+{"kind": "train", "schedule": "script", "behaviour": "qtable", "seed": 1, "episodes": 1000, "scores": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]}
+{"kind": "train", "schedule": "script", "behaviour": "qtable", "seed": 1, "episodes": 1000, "training": true, "best": 30.0, "last_500_median": 6.0, "last_500_best": 30.0, "training_games_400": 0}
+{"kind": "train", "schedule": "report", "behaviour": "qtable", "seed": 0, "episodes": 1000, "scores": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]}
+{"kind": "train", "schedule": "report", "behaviour": "qtable", "seed": 1, "episodes": 1000, "scores": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]}
+{"kind": "train", "schedule": "report", "behaviour": "qtable", "seed": 2, "episodes": 1000, "scores": [2, 2, 2, 2, 1, 2, 2, 1, 1, 2, 2, 1, 2, 1, 1, 2, 1, 1, 1, 2, 1, 2, 2, 1, 1, 2, 2, 2, 1, 1]}
+{"kind": "train", "schedule": "report", "behaviour": "teacher", "seed": 0, "episodes": 1000, "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+{"kind": "train", "schedule": "report", "behaviour": "teacher", "seed": 2, "episodes": 1000, "scores": [3, 3, 2, 2, 2, 3, 2, 2, 2, 2, 3, 2, 3, 5, 2, 2, 2, 2, 5, 2, 2, 2, 3, 5, 2, 2, 3, 2, 2, 2]}
+{"kind": "train", "schedule": "report", "behaviour": "teacher", "seed": 1, "episodes": 1000, "scores": [4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 4, 4, 4, 1, 1, 4, 4, 4, 5, 4, 4, 5, 4, 4, 4, 4, 4, 4, 4, 4]}
+{"kind": "train", "schedule": "report", "behaviour": "qtable", "seed": 0, "episodes": 3000, "scores": [5, 7, 5, 5, 7, 7, 9, 5, 5, 5, 5, 5, 7, 5, 5, 5, 7, 5, 5, 9, 5, 5, 7, 5, 7, 5, 5, 5, 5, 5]}
+{"kind": "train", "schedule": "report", "behaviour": "qtable", "seed": 1, "episodes": 3000, "scores": [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6]}
+{"kind": "train", "schedule": "report", "behaviour": "qtable", "seed": 2, "episodes": 3000, "scores": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}

@@ -71,7 +71,20 @@ The reported scores do match the *training* games, which are played by hand-writ
 
 The original training script also prints the highest training score. This suggests that 844 is a training score, but doesn't prove it.
 
-So there are two separate results: what the rules score while training, and what the Q-table scores on its own afterwards. `experiments/breakout_comparison.py` measures both, with and without guidance.
+So there are two separate results: what the rules score, and what a Q-table scores on its own. To watch the guided agent:
+
+```
+python -m agents.breakout.play --guided-play --render --episodes 1
+```
+
+`experiments/breakout_comparison.py` compares both with plain SARSA. This is a partial run, stopped before the guided training finished. Each policy played the same 30 games, which start with 30 random moves:
+
+| Who plays | Median | Best |
+|---|---|---|
+| Random moves | 1 | 5 |
+| Q-table from plain SARSA, 1,000 episodes with ε falling to 0 (3 seeds) | 5 | 6 |
+| `models/breakout.pkl`, from the original guided training | 29 | 34 |
+| Rules, with random moves when the score stalls | 423 | 843 |
 
 Breakout without frame skipping is deterministic, so replays repeat. Scores are also fragile: waiting 7 frames at the start drops the score of `models/breakout.pkl` from 267 to 21.
 

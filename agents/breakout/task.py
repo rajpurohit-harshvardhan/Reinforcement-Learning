@@ -49,9 +49,12 @@ class Breakout(Task):
     def add_arguments(parser):
         parser.add_argument("--behaviour", choices=["teacher", "qtable"], default="teacher",
                             help="what picks the non-random training actions; qtable is plain SARSA")
+        parser.add_argument("--guided-play", action="store_true",
+                            help="play only: use the hand-written rules instead of the Q-table")
 
     def __init__(self, args=None):
-        self.use_teacher = getattr(args, "behaviour", "teacher") == "teacher"
+        self.guided_play = getattr(args, "guided_play", False)
+        self.use_teacher = self.guided_play or getattr(args, "behaviour", "teacher") == "teacher"
         self.begin_episode()
 
     def make_env(self, render=False):
@@ -111,6 +114,8 @@ class Breakout(Task):
         return shaped - 1
 
     def override_action(self, action, step, training, rng):
+        if self.guided_play and not training:
+            action, training = self.guided_action(), True   # same moves as in training, with epsilon 0
         if not training:
             return FIRE if self.life_lost or self.ball == (0.0, 0.0) else action
         self.stalled = 0 if self.scored else self.stalled + 1
