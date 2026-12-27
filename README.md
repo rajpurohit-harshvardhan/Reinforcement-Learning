@@ -60,7 +60,20 @@ Settings and results are the report's. Where the report gives two values, the de
 | Lunar Lander | 0 of 40 land | **no** |
 | Atari Breakout | 267 | **no** |
 
-**Breakout.** The best score from the saved RAM-feature tables tested so far is 355, from `experiments/breakout/Ram states/breakout_v4_BEST2.pkl`. That table uses 20 velocity bins, so it doesn't fit the report's state. Breakout without frame skipping is deterministic, so a table repeats the same game every time. The scores are also fragile: waiting 7 frames at the start drops 267 to 21 and 355 to 18.
+**Breakout.** All 40 saved tables were replayed, on both the v4 and v5 environments. The best score is 414, from `experiments/breakout/trained_data/breakout_predicted_conditions_5k_reward.pkl`. It reads positions from the screen image and has no velocity, so it isn't the state described in the report. No table came near 844.
+
+The reported scores do match the *training* games, which are played by hand-written rules plus some random moves (see below), not by the Q-table:
+
+| Who plays | Games | Median | Best | Games at 400 or more |
+|---|---|---|---|---|
+| Rules, with random moves when the score stalls | 40 | 421 | 501 | 37 |
+| The same, with ε = 0.05 | 20 | 407.5 | 849 | 12 |
+
+The original training script also prints the highest training score. This suggests that 844 is a training score, but doesn't prove it.
+
+Breakout without frame skipping is deterministic, so replays repeat. Scores are also fragile: waiting 7 frames at the start drops the score of `models/breakout.pkl` from 267 to 21.
+
+**Lunar Lander.** None of the saved two-variable tables landed in 100 games each, using the bins from each original script. The heuristic controller in `using_tanh_function.py` lands 94 of 100, so it doesn't explain 5 of 20 either. The closest match is a looser definition: with the tanh scripts' bins, two tables end 15 and 19 of 100 games with both legs touching the ground, although the environment scores those games as crashes.
 
 **War.** Choosing actions at random wins about 75% of games in the original environment (30 of 40), because winning cards return to the player's hand. A win rate alone therefore doesn't show learning.
 
@@ -86,7 +99,9 @@ Settings and results are the report's. Where the report gives two values, the de
 - Cartpole stops at 500 steps.
 - Breakout detects a stalled game from the score's memory address; the last script read a different one.
 
-The full default training runs have not yet been repeated with this code, so the defaults are not confirmed to reproduce the reported results.
+## Retraining with this code
+
+Only Mountain Car has been retrained in full (`--seed 0`). With the report's settings, 98 of 100 games reach the top, in 404 steps on average. With `--reward position` and the report's ε schedule, none do. The other defaults are not confirmed to reproduce the reported results.
 
 ## Layout
 
