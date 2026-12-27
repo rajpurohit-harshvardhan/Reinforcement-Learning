@@ -17,8 +17,11 @@ def sarsa_update(q, state, action, reward, next_state, next_action, alpha, gamma
     q[state][action] += alpha * (reward + future - q[state][action])
 
 
-def train(task, episodes=None, seed=None, render=False):
-    """Train from an empty Q-table. Returns (q, raw return of each episode)."""
+def train(task, episodes=None, seed=None, render=False, on_episode=None):
+    """Train from an empty Q-table. Returns (q, raw return of each episode).
+
+    on_episode(number of finished episodes, q) is called after every episode.
+    """
     cfg = task.config
     episodes = cfg.episodes if episodes is None else episodes
     rng = np.random.default_rng(seed)
@@ -48,6 +51,8 @@ def train(task, episodes=None, seed=None, render=False):
             if terminated or truncated:
                 break
 
+        if on_episode:
+            on_episode(episode + 1, q)
         if (episode + 1) % log_every == 0:
             recent = returns[episode + 1 - log_every:episode + 1].mean()
             print(f"episode {episode + 1:>8}/{episodes}  epsilon {epsilon:.3f}  "

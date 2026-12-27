@@ -1,3 +1,5 @@
+from bisect import bisect_left
+
 import ale_py
 import gymnasium as gym
 import numpy as np
@@ -10,9 +12,9 @@ gym.register_envs(ale_py)
 # Atari RAM addresses
 PADDLE_X, BALL_X, BALL_Y, LIVES, SCORE = 72, 99, 101, 57, (76, 77)
 
-X_BINS = np.linspace(0, 160, 20)            # paddle and predicted landing position
-Y_BINS = np.linspace(0, 170, 20)
-VELOCITY_Y_BINS = np.linspace(-2, 2, 5)
+X_BINS = np.linspace(0, 160, 20).tolist()            # paddle and predicted landing position
+Y_BINS = np.linspace(0, 170, 20).tolist()
+VELOCITY_Y_BINS = np.linspace(-2, 2, 5).tolist()
 WALLS = 50, 190
 PADDLE_Y = 182
 PADDLE_WIDTH = 14
@@ -53,7 +55,8 @@ class Breakout(Task):
         self.begin_episode()
 
     def make_env(self, render=False):
-        return gym.make("BreakoutNoFrameskip-v4", render_mode="human" if render else None)
+        # The agent reads the RAM, so skip decoding the screen: it takes most of the run time.
+        return gym.make("BreakoutNoFrameskip-v4", obs_type="ram", render_mode="human" if render else None)
 
     def begin_episode(self):
         self.ball = (0.0, 0.0)
@@ -74,8 +77,9 @@ class Breakout(Task):
         score = tuple(int(ram[address]) for address in SCORE)
         self.scored, self.score = score != self.score, score
 
-        return (np.digitize(self.paddle, X_BINS, True), np.digitize(self.landing, X_BINS, True),
-                np.digitize(self.ball[1], Y_BINS, True), np.digitize(self.velocity[1], VELOCITY_Y_BINS, True))
+        # bisect_left(bins, x) equals np.digitize(x, bins, right=True), but is much faster
+        return (bisect_left(X_BINS, self.paddle), bisect_left(X_BINS, self.landing),
+                bisect_left(Y_BINS, self.ball[1]), bisect_left(VELOCITY_Y_BINS, self.velocity[1]))
 
     def guided_action(self):
         """The hand-written rules from the original choose_action()."""
