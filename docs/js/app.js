@@ -1,6 +1,6 @@
 {
   "use strict";
-  const { QTable, cartpole, mountainCar, Blackjack, War, handValue, rank, STICK, HIT, HIGHEST, LOWEST, EQUAL } = Core;
+  const { QTable, cartpole, mountainCar, MountainCarTrainer, Blackjack, War, handValue, rank, STICK, HIT, HIGHEST, LOWEST, EQUAL } = Core;
   const table = Object.fromEntries(Object.entries(TABLES).map(([name, data]) => [name, new QTable(data)]));
   const $ = (id) => document.getElementById(id);
   const css = getComputedStyle(document.documentElement);
@@ -130,6 +130,10 @@
     },
   });
 
+  const carGrid = {
+    rows: 20, cols: 20, state: (r, c) => [c, 19 - r], x: "Position", y: "Speed",
+    xTicks: [[1, "left"], [7, "valley"], [18, "flag"]], yTicks: [[1, "right"], [10, "still"], [18, "left"]],
+  };
   const hill = (p) => Math.sin(3 * p) * .45 + .55;
   race({
     id: "mountain-car", key: "mc", game: mountainCar, q: table.mountain_car, moves: [LEFT, COAST, RIGHT], stepsPerSecond: 30,
@@ -138,11 +142,11 @@
       const a = agent.won ? `The agent reached the flag in ${agent.steps} steps.` : "The agent ran out of steps.";
       return !you ? a : (you.won ? `You reached the flag in ${you.steps} steps. ` : "You ran out of steps. ") + a;
     },
-    grid: ([p, v]) => ({
-      rows: 20, cols: 20, state: (r, c) => [c, 19 - r], mark: [19 - v, p], x: "Position", y: "Speed",
-      xTicks: [[1, "left"], [7, "valley"], [18, "flag"]], yTicks: [[1, "right"], [10, "still"], [18, "left"]],
-    }),
-    draw(canvas, { state: [p] }, off) {
+    grid: ([p, v]) => ({ ...carGrid, mark: [19 - v, p] }),
+    draw: drawCar,
+  });
+
+  function drawCar(canvas, { state: [p] }, off) {
       const { g, w, h } = context(canvas), X = (q) => ((q + 1.2) / 1.8) * w, Y = (q) => h - 10 - hill(q) * (h - 58);
       g.globalAlpha = off ? .3 : 1;
       g.beginPath(); g.moveTo(0, h); for (let i = 0; i <= 80; i++) { const q = -1.2 + (1.8 * i) / 80; g.lineTo(X(q), Y(q)); } g.lineTo(w, h); g.fillStyle = "#a9521f"; g.fill();
@@ -151,8 +155,97 @@
       g.fillStyle = "#f2f1ec"; g.fillRect(-17, -16, 34, 10); g.fillRect(-9, -23, 18, 8); g.fillStyle = "#121214"; g.strokeStyle = "#f2f1ec"; g.lineWidth = 2;
       for (const wheel of [-10, 10]) { g.beginPath(); g.arc(wheel, -5, 5, 0, 7); g.fill(); g.stroke(); }
       g.restore(); g.globalAlpha = 1;
-    },
-  });
+  }
+
+  // ---------- Train your own Mountain Car agent ----------
+  {
+    const EPISODES = 10000, TEST_EVERY = 200, TEST_GAMES = 20, PER_SECOND = 500, moves = [LEFT, COAST, RIGHT];
+    const explore = {
+      falls: { short: "fade out", epsilon: (e) => Math.max(1 - 0.0002 * e, 0) },
+      ten: { short: "10%", epsilon: () => 0.1 }, none: { short: "none", epsilon: () => 0 }, always: { short: "all", epsilon: () => 1 },
+    };
+    // Scores: test games won out of 100 after training, six runs each.
+    const tries = [
+      { name: "The report's settings", reward: "step", explore: "falls", alpha: "0.99", text: "Six runs scored 76 to 100 out of 100. Most of the progress comes once the random moves fade." },
+      { name: "Reward the car for being further right", reward: "position", explore: "falls", alpha: "0.99", text: "Six runs scored 0, 0, 38, 71, 85 and 97. Reaching the flag earns nothing extra, and first the car has to back away from it." },
+      { name: "No random moves", reward: "step", explore: "none", alpha: "0.5", text: "All six runs scored 100. Every step costs a point, so moves it hasn't tried look better and it tries them anyway." },
+      { name: "Only random moves", reward: "step", explore: "always", alpha: "0.99", text: "All six runs scored 0. With a learning rate this high, each random move overwrites what came before." },
+    ];
+    let trainer = new MountainCarTrainer({ alpha: 0.99, epsilon: explore.falls.epsilon, reward: "step" });
+    let settings = null, line = [], before = [], running = false, frame = 0, last = 0, due = 0, drive = null, driveClock = 0;
+    const newDrive = () => ({ state: mountainCar.start(), steps: 0 });
+    drive = newDrive();
+
+    function chart() {
+      const { g, w, h } = context($("tr-chart")), L = 46, R = w - 14, T = 12, B = h - 26;
+      const X = (e) => L + (e / EPISODES) * (R - L), Y = (share) => B - share * (B - T);
+      g.font = '13px "Segoe UI", system-ui, sans-serif'; g.textBaseline = "middle"; g.lineWidth = 1;
+      g.textAlign = "right";
+      for (const share of [0, .5, 1]) { g.fillStyle = color.line; g.fillRect(L, Y(share), R - L, 1); g.fillStyle = color.soft; g.fillText(share * 100 + "%", L - 6, Y(share)); }
+      g.textAlign = "center"; g.fillText("0", X(0), h - 10); g.fillText("5,000", X(5000), h - 10); g.textAlign = "right"; g.fillText("10,000 attempts", R, h - 10);
+      for (const [points, stroke, width] of [[before, "#77777d", 2], [line, color.ink, 3]]) {
+        g.beginPath(); points.forEach(([e, share], i) => (i ? g.lineTo(X(e), Y(share)) : g.moveTo(X(e), Y(share)))); g.strokeStyle = stroke; g.lineWidth = width; g.lineJoin = "round"; g.stroke();
+      }
+    }
+    function paint() {
+      const [p, v] = mountainCar.encode(drive.state);
+      drawCar($("tr-car"), drive, false); chart();
+      drawGrid($("tr-grid"), { ...carGrid, moves, q: trainer, mark: [19 - v, p] });
+      const share = Math.round(trainer.epsilon(Math.min(trainer.episode, EPISODES - 1)) * 100);
+      $("tr-progress").textContent = settings ? `${trainer.episode.toLocaleString("en")} attempts` + (running ? `, ${share}% random moves` : "") : "";
+    }
+    function learn(count, deadline) {
+      while (count >= 1 && trainer.episode < EPISODES && performance.now() < deadline) {
+        trainer.runEpisode(); count--;
+        if (trainer.episode % TEST_EVERY === 0) line.push([trainer.episode, trainer.test(TEST_GAMES) / TEST_GAMES]);
+      }
+      return Math.min(count, PER_SECOND / 10);      // a slow device takes longer instead of falling behind
+    }
+    function finish() {
+      const score = trainer.test(100), row = el("tr");
+      running = false; buttons();
+      $("tr-status").textContent = `Finished. The agent reached the flag in ${score} of 100 test games.`;
+      row.append(...[settings.reward === "step" ? "−1 per step" : "position", explore[settings.explore].short, settings.alpha, `${score} of 100`].map((t) => el("td", "", t)));
+      $("tr-list").prepend(row); while ($("tr-list").children.length > 6) $("tr-list").lastChild.remove();
+      $("tr-runs").hidden = false;
+    }
+    function buttons() {
+      $("tr-go").textContent = running ? "Stop" : settings ? "Train again" : "Train"; $("tr-skip").disabled = !running;
+      for (const id of ["tr-reward", "tr-explore", "tr-alpha"]) $(id).disabled = running;
+    }
+    function loop(now) {
+      frame = 0;
+      if ($("mountain-car").hidden) return;           // paused until the tab is shown again
+      const seconds = Math.min(now - last, 100) / 1000; last = now;
+      if (running) { due = learn(due + seconds * PER_SECOND, now + 14); if (trainer.episode >= EPISODES) finish(); }
+      for (driveClock += seconds * 200; driveClock >= 1; driveClock--) {
+        drive.state = mountainCar.step(drive.state, trainer.best(mountainCar.encode(drive.state)));
+        if (mountainCar.done(drive.state) || ++drive.steps >= mountainCar.maxSteps) { drive = newDrive(); if (!running) { driveClock = 0; paint(); return; } }
+      }
+      paint(); frame = requestAnimationFrame(loop);
+    }
+    const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(loop); } };
+    function begin() {
+      settings = { reward: $("tr-reward").value, explore: $("tr-explore").value, alpha: $("tr-alpha").value };
+      trainer = new MountainCarTrainer({ reward: settings.reward, alpha: +settings.alpha, epsilon: explore[settings.explore].epsilon });
+      if (line.length > 1) before = line;
+      line = [[0, 0]]; due = 0; drive = newDrive(); running = true; buttons();
+      $("tr-status").textContent = "Training."; wake();
+    }
+    $("tr-go").onclick = () => { if (!running) return begin(); running = false; buttons(); $("tr-status").textContent = `Stopped after ${trainer.episode.toLocaleString("en")} attempts.`; };
+    $("tr-skip").onclick = () => {
+      $("tr-skip").disabled = true; $("tr-status").textContent = "Training at full speed.";
+      const burst = () => { if (!running) return; learn(EPISODES, performance.now() + 40); if (trainer.episode < EPISODES) setTimeout(burst); };
+      burst();
+    };
+    $("tr-tries").append(...tries.map((t) => {
+      const b = el("button", "", t.name);
+      b.onclick = () => { $("tr-reward").value = t.reward; $("tr-explore").value = t.explore; $("tr-alpha").value = t.alpha; begin(); $("train").scrollIntoView(); };
+      const box = el("div"); box.append(b, el("p", "note", t.text)); return box;
+    }));
+    const race = redraw["mountain-car"];
+    redraw["mountain-car"] = () => { race(); paint(); if (running) wake(); };
+  }
 
   // ---------- Cards ----------
   function cardView(card) {
