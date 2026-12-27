@@ -10,6 +10,20 @@ Every agent uses **tabular SARSA**: the game state is split into bins, and a tab
 
 *Recorded from the Q-tables in `models/`. This Breakout game ends with a score of 267.*
 
+## Demo
+
+`docs/` is a static page where you can play Cartpole, Mountain Car, Blackjack and War next to the trained agents and see each agent look up its next move. It also has recordings of Breakout and Lunar Lander. Open `docs/index.html` in a browser; there is nothing to install.
+
+The browser games are JavaScript copies that use the Q-tables in `models/`. To rebuild the data and check that they still match the Python versions (needs Node.js):
+
+```
+python tools/build_demo.py tables
+python tools/build_demo.py check
+node tools/check_demo.mjs
+```
+
+`python tools/build_demo.py videos` records the clips again and needs `opencv-python`.
+
 ## Setup
 
 Python 3.12 is the tested version.
@@ -20,7 +34,7 @@ pip install -r requirements.txt
 
 ## Usage
 
-Run from the repository root. The environments are `cartpole`, `mountain_car`, `blackjack`, `custom_blackjack`, `war`, `lunar_lander` and `breakout`.
+Run from the repository root. The environments are `cartpole`, `mountain_car`, `blackjack`, `custom_blackjack`, `war`, `lunar_lander`, `lunar_lander_guided` (not in the report) and `breakout`.
 
 ```
 python -m agents.cartpole.play --render
@@ -48,7 +62,7 @@ Settings and results are the report's. Where the report gives two values, the de
 
 ## Checking the saved Q-tables
 
-`models/` holds Q-tables from the original project, trained with the original scripts and not with the defaults above. Playing them greedily with this code (`--seed 0`) gives:
+Except for `lunar_lander_guided.pkl`, `models/` holds Q-tables from the original project, trained with the original scripts and not with the defaults above. Playing them greedily with this code (`--seed 0`) gives:
 
 | Environment | Measured | Matches the report? |
 |---|---|---|
@@ -92,6 +106,24 @@ Breakout without frame skipping is deterministic, so replays repeat. Scores are 
 
 **War.** Choosing actions at random wins about 75% of games in the original environment (30 of 40), because winning cards return to the player's hand. A win rate alone therefore doesn't show learning.
 
+## A Lunar Lander that lands
+
+`lunar_lander_guided` was added after the report. The report's state has only vertical and angular velocity, so the agent can't tell where the pad is or which way it is tilted. The new state is how much the lander still needs to turn, how much it needs to brake, and whether a leg is touching the ground. The turn and braking formulas come from the heuristic controller in [Gymnasium's LunarLander source](https://github.com/Farama-Foundation/Gymnasium/blob/main/gymnasium/envs/box2d/lunar_lander.py). The agent learns which engine to fire by plain SARSA, with the environment's own reward.
+
+Each agent was trained for 10,000 episodes with four seeds, then played 100 games per seed:
+
+| State | Landings out of 100, by seed |
+|---|---|
+| Report's state, plain SARSA | 0, 0, 1, 0 |
+| Report's state, with the hand-written rules | 0, 0, 0, 0 |
+| New state, plain SARSA | 85, 66, 96, 74 |
+
+`models/lunar_lander_guided.pkl` is the best of the four (`--seed 2`). On 200 new games it landed 189:
+
+```
+python -m agents.lunar_lander_guided.play --episodes 200 --seed 777
+```
+
 ## Differences from the report
 
 ### In the original scripts
@@ -116,7 +148,7 @@ Breakout without frame skipping is deterministic, so replays repeat. Scores are 
 
 ## Retraining with this code
 
-Only Mountain Car has been retrained in full (`--seed 0`). With the report's settings, 98 of 100 games reach the top, in 404 steps on average. With `--reward position` and the report's ε schedule, none do. The other defaults are not confirmed to reproduce the reported results.
+Of the report's agents, only Mountain Car has been retrained in full (`--seed 0`). With the report's settings, 98 of 100 games reach the top, in 404 steps on average. With `--reward position` and the report's ε schedule, none do. The other defaults are not confirmed to reproduce the reported results.
 
 ## Layout
 
@@ -124,8 +156,10 @@ Only Mountain Car has been retrained in full (`--seed 0`). With the report's set
 agents/<env>/   settings (task.py), train.py and play.py
 common/         SARSA loop, epsilon schedules, saving, plotting, command line
 envs/           custom Blackjack and War environments
-models/         Q-tables from the original project
+models/         saved Q-tables
 results/        GIFs and learning curves
+docs/           browser demo
+tools/          builds and checks the demo
 experiments/    original scripts and variants, including a card-picking game that is not in the report
 ```
 

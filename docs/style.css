@@ -1,0 +1,62 @@
+/* Colours are the six brick rows and grey frame of Atari Breakout. */
+:root { color-scheme: dark; --bg: #121214; --panel: #1d1d21; --line: #3a3a40; --ink: #f2f1ec; --soft: #b9b8b2;
+  --left: #6f8dff; --right: #ff8b4a; --idle: #d9c94a; --brick: #c84848; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow-x: clip; }
+header, main, footer { padding-inline: max(5vw, 16px); }
+header > *, section, footer > * { max-width: 1160px; margin-inline: auto; }
+header { padding-block: clamp(24px, 4vw, 48px) 24px; }
+h1 { font-size: clamp(34px, 6vw, 54px); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin-block: 0 14px; }
+h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; font-weight: 800; margin: 0 0 8px; }
+h3 { font-size: 17px; margin: 0 0 10px; }
+header p { font-size: 18px; margin-block: 0; padding-right: max(0px, 100% - 44em); }
+.lead { max-width: 66ch; margin: 0 0 22px; color: var(--soft); }
+nav { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 4px; background: #8e8e8e; position: sticky; top: 0; z-index: 2; }
+nav a { display: grid; place-items: center; min-height: 48px; padding: 4px 8px; text-align: center; font-weight: 700; line-height: 1.15; text-decoration: none; color: #fff; background: var(--c); }
+nav a:nth-child(1), #cartpole { --c: #b93c3c; } nav a:nth-child(2), #mountain-car { --c: #a9521f; }
+nav a:nth-child(3), #blackjack { --c: #8a5c17; } nav a:nth-child(4), #war { --c: #6e6e10; }
+nav a:nth-child(5), #breakout { --c: #2f7d2f; } nav a:nth-child(6), #lunar-lander { --c: #4248c8; }
+nav a[aria-current] { background: var(--ink); color: #121214; }
+section { padding-block: 32px 56px; }
+.js section[hidden] { display: none; }
+.cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.stage, .brain { background: var(--panel); padding: 18px; }
+.stage { border-top: 8px solid var(--c); } .brain { border-top: 8px solid var(--line); }
+figure { margin: 0 0 12px; }
+.stage figcaption, .who { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; margin: 0 0 6px; }
+output { font-variant-numeric: tabular-nums; font-weight: 400; color: var(--soft); }
+canvas { display: block; width: 100%; }
+.stage canvas { height: clamp(130px, 19vw, 190px); background: #0a0a0b; }
+.grid { height: 300px; }
+.row, .pad { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.pad .arrow { flex: 1; touch-action: none; user-select: none; -webkit-user-select: none; }
+button, select { font: inherit; min-height: 44px; padding: 8px 16px; color: var(--ink); background: #34343a; border: 0; border-radius: 3px; cursor: pointer; }
+button.main { background: var(--ink); color: #121214; font-weight: 700; }
+button:hover:not(:disabled) { filter: brightness(1.15); } button:disabled { opacity: .4; cursor: default; }
+.arrow.on { background: var(--c); }
+:focus-visible { outline: 3px solid var(--right); outline-offset: 2px; }
+label { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.status { min-height: 1.6em; margin: 12px 0 0; font-weight: 600; }
+.note { font-size: 14px; color: var(--soft); margin: 10px 0 0; }
+.q { display: grid; gap: 6px; margin-bottom: 14px; }
+.q div { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 10px; border: 2px solid transparent; font-variant-numeric: tabular-nums; }
+.q i { width: 12px; height: 12px; } .q .pick { border-color: var(--ink); font-weight: 700; }
+.cards { display: flex; flex-wrap: wrap; gap: 8px; min-height: 92px; margin-bottom: 14px; }
+.card { width: 62px; height: 88px; padding: 6px 8px; border-radius: 6px; background: #f7f5ee; color: #17171a; font-weight: 800; font-size: 22px; line-height: 1.1; }
+.card.red { color: #b3261e; } .card.back { background: repeating-linear-gradient(45deg, #b93c3c 0 6px, #8d2b2b 6px 12px); }
+.card span { display: block; font-size: 24px; }
+.small { gap: 4px; min-height: 104px; align-content: flex-start; } .small .card { width: 38px; height: 48px; padding: 3px 5px; font-size: 15px; border-radius: 4px; } .small .card span { font-size: 16px; }
+.small .match { box-shadow: 0 0 0 3px var(--idle); }
+.duel { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; }
+.bar { height: 14px; background: #55555c; } .bar i { display: block; height: 100%; background: var(--right); }
+.bar + .who { margin-top: 6px; }
+table { width: 100%; border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; }
+caption { text-align: start; font-weight: 700; } th, td { text-align: end; padding: 6px 4px; border-bottom: 1px solid var(--line); } th:first-child { text-align: start; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 28px; } .pair.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pair figure { background: var(--panel); border-top: 8px solid var(--c); margin: 0; }
+video { display: block; width: 100%; height: auto; background: #000; }
+.pair figcaption { padding: 14px 16px 18px; color: var(--soft); } .pair b { display: block; color: var(--ink); font-size: 18px; line-height: 1.3; margin-bottom: 4px; }
+footer { border-top: 1px solid var(--line); padding-block: 20px 40px; color: var(--soft); font-size: 14px; } a { color: #a9b8ff; }
+@media (max-width: 800px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { nav { grid-template-columns: repeat(3, 1fr); position: static; } nav a { min-height: 44px; } .pair, .pair.wide { grid-template-columns: minmax(0, 1fr); } .stage, .brain { padding: 14px; } label { margin-left: 0; } }
