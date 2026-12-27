@@ -1,6 +1,102 @@
-# Reinforcement-Learning
-A reinforcement learning project for picking up a card from a deck, based on SARSA
+# Applying Reinforcement Learning to Interactive Computer Games
 
-The main file that implements the algorithm for the card picking game are:
-custom_environment :: sets the whole environment using GYM library
-SARSA_main :: main file to be executed for the implementation of algorithm
+Code for my MSc project report in Computer Science at the University of Regina (April 2025; not yet published).
+
+Every agent uses **tabular SARSA**: the game state is split into bins, and a table stores the value of each action in each bin. The games range from CartPole to Atari Breakout.
+
+| Cartpole | Mountain Car | Breakout |
+|---|---|---|
+| ![Cartpole](results/cartpole.gif) | ![Mountain Car](results/mountain_car.gif) | ![Breakout](results/breakout.gif) |
+
+*Recorded from the Q-tables in `models/`. This Breakout game ends with a score of 267.*
+
+## Setup
+
+Python 3.12 is the tested version.
+
+```
+pip install -r requirements.txt
+```
+
+## Usage
+
+Run from the repository root. The environments are `cartpole`, `mountain_car`, `blackjack`, `custom_blackjack`, `war`, `lunar_lander` and `breakout`.
+
+```
+python -m agents.cartpole.play --render
+python -m agents.cartpole.train --episodes 10000 --seed 0 --output models/my_cartpole.pkl
+python -m agents.cartpole.play --model models/my_cartpole.pkl
+```
+
+- `--episodes`, `--seed` and `--render` work everywhere, except that the two custom card games have no graphics.
+- Training never replaces a saved Q-table unless you pass `--overwrite`. It also saves a learning curve to `results/`.
+- `mountain_car` and `lunar_lander` have a `--reward` option. `lunar_lander` and `breakout` have `--behaviour`. See `--help`.
+
+## Environments and reported results
+
+Settings and results are the report's. Where the report gives two values, the default is marked **bold**.
+
+| Environment | State (bins) | Settings | Reported result |
+|---|---|---|---|
+| Cartpole | angle, angular velocity, position (**22×22×10**; text says 22 each) | α 0.082, γ 0.99, **100,000 episodes** (Table 9: ~7,000) | balances for the full episode |
+| Mountain Car | position, velocity (20×20) | α 0.99, γ 0.99, ε 1 − 0.0002 per episode, 10,000 episodes | reaches the top (Table 9: ~300 episodes) |
+| Blackjack | player total, dealer card, usable ace (27×10×2) | α 0.001, γ 0.001, 100,000 episodes | 43% win, 8% tie, 49% loss |
+| Custom Blackjack | same | same | 42% win, 9% tie, 49% loss |
+| Modified War | dealer card, highest, lowest, has equal (14×14×14×2) | α 0.1, γ 0.95, ε from 0.9, 100,000 episodes, 10,000-round cap | won 12 of 20 games; 8 hit the cap |
+| Lunar Lander | vertical velocity, angular velocity (22×22) | shaped reward, 1,000,000+ episodes | 5 of 20 landings |
+| Atari Breakout | paddle x, predicted ball x, ball y, ball y-velocity (20×20×20×5) | α 0.1, γ 0.9, ε 1 − 0.0002 per episode, update every 4th frame, **~9,000 episodes** (Table 9; text says 1,000) | scores above 400, up to 844 of 864 |
+
+## Checking the saved Q-tables
+
+`models/` holds Q-tables from the original project, trained with the original scripts and not with the defaults above. Playing them greedily with this code (`--seed 0`) gives:
+
+| Environment | Measured | Matches the report? |
+|---|---|---|
+| Cartpole | 97 of 100 episodes last all 500 steps | yes |
+| Mountain Car | 100 of 100 reach the top, in 238 steps on average | yes |
+| Blackjack | 42.1% win, 8.1% tie, 49.8% loss (20,000 games) | yes, within about 1 point |
+| Custom Blackjack | 42.5% win, 7.2% tie, 50.3% loss (20,000 games) | roughly; ties are about 2 points lower |
+| Modified War | 26 of 40 won, 14 hit the cap, 0 lost | yes |
+| Lunar Lander | 0 of 40 land | **no** |
+| Atari Breakout | 267 | **no** |
+
+**Breakout.** The best score from the saved RAM-feature tables tested so far is 355, from `experiments/breakout/Ram states/breakout_v4_BEST2.pkl`. That table uses 20 velocity bins, so it doesn't fit the report's state. Breakout without frame skipping is deterministic, so a table repeats the same game every time. The scores are also fragile: waiting 7 frames at the start drops 267 to 21 and 355 to 18.
+
+**War.** Choosing actions at random wins about 75% of games in the original environment (30 of 40), because winning cards return to the player's hand. A win rate alone therefore doesn't show learning.
+
+## Differences from the report
+
+### In the original scripts
+
+- **Training by hand-written rules (Breakout).** Non-random training actions come from rules that follow the predicted landing position, not from the Q-table. The table learns from a teacher, so this isn't pure on-policy SARSA. `--behaviour qtable` gives plain SARSA.
+- **Random training (Lunar Lander).** The scripts contain similar rules, but the decayed epsilon never reached the function that picks actions. Epsilon stayed at 1, so every training action was random. The new code applies the decay, so the rules now run.
+- **Lunar Lander playback.** In `using_tanh_function.py`, `play()` takes every action after the first from a heuristic controller, not the Q-table. The code doesn't show which script produced the reported landings.
+- **Cartpole.** The script trained for 10,000 episodes with a fixed ε of 0.1. The report also mentions 200 and 1,000 step caps; `CartPole-v1` ends at 500.
+- **Mountain Car.** The script used ε = 0 throughout and a position-based reward instead of −1 per step (`--reward position`).
+- **War.** The report says ε is "reduced by 0.0995". The scripts multiplied it by 0.995 with a minimum of 0.1 (used here), and later decayed it linearly from 1. `play()` also counted every finished game as a win, including losses. The saved table lost none of its 40 test games, so this may not have affected the reported result.
+- **Custom Blackjack.** The script never lowered ε from 1. A player who hits to 21 wins at once, so the dealer can't tie. The deck is reshuffled every round, so the finite-deck option had no effect between rounds and was removed.
+- **Both Blackjack agents.** A dealer's ace is reported as 1 and shares a bin with 2, so the agent can't tell them apart. This is unchanged.
+- **Breakout reward.** Each update uses the *next* action's reward, not the current one's. This is unchanged. The last script had dropped the report's +10 per brick; it is back.
+
+### Changed in this version
+
+- War: a card equal to the dealer's was missed when it was first in the player's hand.
+- The value after a final state is now 0, as in standard SARSA. The scripts used the next state's Q-value.
+- Lunar Lander uses `LunarLander-v3`, and all environments follow the current Gymnasium API.
+- Cartpole stops at 500 steps.
+- Breakout detects a stalled game from the score's memory address; the last script read a different one.
+
+The full default training runs have not yet been repeated with this code, so the defaults are not confirmed to reproduce the reported results.
+
+## Layout
+
+```
+agents/<env>/   settings (task.py), train.py and play.py
+common/         SARSA loop, epsilon schedules, saving, plotting, command line
+envs/           custom Blackjack and War environments
+models/         Q-tables from the original project
+results/        GIFs and learning curves
+experiments/    original scripts and variants, including a card-picking game that is not in the report
+```
+
+Q-tables are pickle files. Only load ones you trust.
