@@ -31,7 +31,7 @@ def update(state, state2, reward, action, Q):
 def train(total_episodes, max_steps, env, Q):
     for episode in range(total_episodes):
         t = 0
-        state1 = env.reset()
+        state1, _ = env.reset()
         action1 = choose_action(state1, Q, env)
         reward = 0
         # print("Episode ::", episode)
@@ -40,7 +40,7 @@ def train(total_episodes, max_steps, env, Q):
             env.render()
 
             # Getting the next state
-            state2, reward, done, info = env.step(action1)
+            state2, reward, done, trunc, info = env.step(action1)
 
             # Learning the Q-value
             Q = update(state1, state2, reward, action1, Q)

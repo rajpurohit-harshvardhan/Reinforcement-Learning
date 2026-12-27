@@ -23,7 +23,7 @@ right_leg_bool = np.linspace(0, 1, 2)
 
 
 def create_environment():
-    env = gym.make('LunarLander-v2')
+    env = gym.make('LunarLander-v3')
 
     # Q = np.zeros((len(velocity_space)+1, len(y_velocity)+1, len(x_velocity)+1, env.action_space.n))
     Q = np.zeros((len(y_velocity)+1, len(velocity_space)+1, env.action_space.n))
@@ -275,7 +275,7 @@ def train(total_episodes, max_steps, env, Q, epsilon):
 
 
 def play(Q):
-    env = gym.make('LunarLander-v2', render_mode='human')
+    env = gym.make('LunarLander-v3', render_mode='human')
 
     print("environment loaded")
     # Read the Q table from the File

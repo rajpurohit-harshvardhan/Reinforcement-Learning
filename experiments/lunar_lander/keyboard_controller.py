@@ -3,13 +3,13 @@ import pygame
 from pygame.locals import *
 
 # Initialize the environment
-env = gym.make('LunarLander-v2', render_mode='human')
+env = gym.make('LunarLander-v3', render_mode='human')
 env.reset()
 
 # Initialize Pygame
 pygame.init()
 screen = pygame.display.set_mode((600, 400))
-pygame.display.set_caption('LunarLander-v2 Keyboard Control')
+pygame.display.set_caption('LunarLander-v3 Keyboard Control')
 
 # Action mapping
 action = 0  # Default to 'do nothing'

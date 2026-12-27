@@ -70,7 +70,7 @@ class AccumulateHighestCardsEnv(gym.Env):
                 self.shownCard = self.deck.pop(0)  # showing the topmost card of the deck
 
             next_state = tuple([updated_player_card_value, values[self.shownCard[1]]])
-            return next_state, reward, terminated, {}, {"playerCards": self.playerCards}
+            return next_state, reward, terminated, False, {"playerCards": self.playerCards}
 
         else:  # DISCARD action
             terminated = True
@@ -91,17 +91,17 @@ class AccumulateHighestCardsEnv(gym.Env):
 
             next_state = tuple([updated_player_card_value, valueOfShownCard])
 
-        return next_state, reward, terminated, {}, {"playerCards": self.playerCards}
+        return next_state, reward, terminated, False, {"playerCards": self.playerCards}
 
 
-    def reset(self):
+    def reset(self, *, seed=None, options=None):
         self.discardedCards = []
         self.playerCards = []
         self.initDeck()
 
         self.shownCard = self.deck.pop(0)
 
-        return [tuple([0, values[self.shownCard[1]]])]
+        return (0, values[self.shownCard[1]]), {}
 
     def shuffleDeck(self):
         self.deck = random.sample(self.deck, k=len(self.deck))

@@ -28,7 +28,7 @@ observation_space = (lander_velocity_x, lander_velocity_y)
 
 # This function initializes the Gymnasium environment and creates a structure for Q table
 def create_environment():
-    env = gym.make('LunarLander-v2')
+    env = gym.make('LunarLander-v3')
 
     # here Length+1 is done because in certain episodes the state values goes beyond the defined endpoints.
     Q = np.zeros((len(lander_velocity_x)+1, len(lander_velocity_y)+1,  env.action_space.n))
@@ -302,7 +302,7 @@ def train(total_episodes, max_steps, env, Q, epsilon, hit_table):
 
 # this function is responsible for rendering the agent playing the game using the Q table we computed in the training
 def play(Q):
-    env = gym.make('LunarLander-v2', render_mode='human')
+    env = gym.make('LunarLander-v3', render_mode='human')
 
     # Read the Q table from the File
     f = open("lunar_lander_pretrained.pkl", "rb")

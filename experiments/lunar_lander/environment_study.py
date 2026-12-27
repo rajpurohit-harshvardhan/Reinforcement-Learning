@@ -26,7 +26,7 @@ leg_contact_bins = [0, 1, 2]                      # [no_contact, one_leg_contact
 
 # This function initializes the Gymnasium environment and creates a structure for Q table
 def create_environment():
-    env = gym.make('LunarLander-v2')
+    env = gym.make('LunarLander-v3')
 
     # here Length+1 is done because in certain episodes the state values goes beyond the defined endpoints.
     Q = np.zeros((len(vertical_speed_bins), len(angular_speed_bins),  env.action_space.n))
@@ -345,7 +345,7 @@ def calculate_angle(state, action):
 
 # this function is responsible for rendering the agent playing the game using the Q table we computed in the training
 def play(Q):
-    env = gym.make('LunarLander-v2', render_mode='human')
+    env = gym.make('LunarLander-v3', render_mode='human')
 
     # Read the Q table from the File
     f = open("lunar_lander_heuristic.pkl", "rb")

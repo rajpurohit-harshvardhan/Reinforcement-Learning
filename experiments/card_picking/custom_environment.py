@@ -26,7 +26,7 @@ class CardPickingEnv(gym.Env):
         done = False
         reward = 0
         if len(possible_next_states[action]) == 0:
-            return current_index, 0, True, {}
+            return current_index, 0, True, False, {}
 
         next_state = random.choice(possible_next_states[action])
 
@@ -45,9 +45,9 @@ class CardPickingEnv(gym.Env):
             done = True
 
         # reward = reward * 0.1
-        return self.state_to_index[next_state], reward, done, {}
+        return self.state_to_index[next_state], reward, done, False, {}
 
-    def reset(self):
+    def reset(self, *, seed=None, options=None):
         self.current_state = np.zeros(len(self.states_list))
         random_state = self.states_list[random.randrange(0, self.number_of_states-1)]
         # random_state = self.states_list[random.randrange(self.number_of_states)]
@@ -58,7 +58,7 @@ class CardPickingEnv(gym.Env):
                           selected_state[selected_state.index("|") + 1:selected_state.index(")")] if
                           x.isnumeric()]
         self.selected_cards_counter = len(selected_cards)
-        return self.state_to_index[random_state]
+        return self.state_to_index[random_state], {}
 
     def render(self, mode='human'):
         result = 1

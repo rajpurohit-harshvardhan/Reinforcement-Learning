@@ -1,4 +1,4 @@
-import gym
+import gymnasium as gym
 import numpy as np
 from custom_environment import CardPickingEnv
 import tabulate
@@ -33,7 +33,7 @@ def update(state, state2, reward, action, action2):
 
 for episode in range(total_episodes):
     t = 0
-    state1 = env.reset()
+    state1, _ = env.reset()
     action1 = choose_action(state1)
     reward = 0
     print("Episode ::", episode)
@@ -42,7 +42,7 @@ for episode in range(total_episodes):
         env.render()
 
         # Getting the next state
-        state2, reward, done, info = env.step(action1)
+        state2, reward, done, trunc, info = env.step(action1)
 
         # Choosing the next action
         action2 = choose_action(state2)
