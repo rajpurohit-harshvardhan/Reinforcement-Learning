@@ -6,8 +6,14 @@ Run from the repository root:
     python tools/build_demo.py check      reference games for tools/check_demo.mjs
 """
 from pathlib import Path
+import io
 import json
 import sys
+from argparse import Namespace
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import redirect_stdout
+from dataclasses import replace
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -18,6 +24,8 @@ from agents.blackjack.task import Blackjack
 from agents.cartpole.task import Cartpole
 from agents.mountain_car.task import MountainCar
 from agents.war.task import War
+from common.sarsa import train
+from common.schedules import Constant, Linear
 from common.storage import MODELS, load_q
 
 DOCS = ROOT / "docs"
@@ -54,6 +62,13 @@ class PlainRandom:
         self.x = self.x * 48271 % 2147483647
         return self.x % n
 
+    def random(self):
+        self.x = self.x * 48271 % 2147483647
+        return self.x / 2147483647
+
+    def uniform(self, low, high):       # used by Mountain Car's reset
+        return self.random() * 0.2 - 0.6
+
     def permutation(self, n):
         order = list(range(n))
         for i in range(n - 1, 0, -1):
@@ -62,7 +77,36 @@ class PlainRandom:
         return order
 
 
+TRAINING_RUNS = [   # seed, reward, alpha, epsilon
+    (1, "step", 0.99, Linear(1.0, 1 / 200)),
+    (2, "step", 0.1, Constant(0.1)),
+    (3, "position", 0.99, Linear(1.0, 1 / 200)),
+    (4, "position", 0.5, Constant(1.0)),
+]
+
+
+def training_run(settings, episodes=400):
+    """A short Mountain Car training run, with random numbers that JavaScript can repeat."""
+    seed, reward, alpha, epsilon = settings
+    rng = PlainRandom(seed)
+
+    class Repeatable(MountainCar):
+        config = replace(MountainCar.config, alpha=alpha, epsilon=epsilon)
+
+        def make_env(self, render=False):
+            env = super().make_env(render)
+            env.unwrapped._np_random = rng
+            return env
+
+    with mock.patch("numpy.random.default_rng", return_value=rng), redirect_stdout(io.StringIO()):
+        q, returns = train(Repeatable(Namespace(reward=reward)), episodes)
+    return {"seed": seed, "reward": reward, "alpha": alpha, "epsilon": [epsilon(i) for i in range(episodes)],
+            "steps": (-returns).astype(int).tolist(), "q": q.ravel().tolist()}
+
+
 def check(games=60):
+    pool = ProcessPoolExecutor(len(TRAINING_RUNS))
+    training = pool.map(training_run, TRAINING_RUNS)     # runs alongside the games below
     rng = np.random.default_rng(0)
     out = {}
     for task_class, low, high in ((Cartpole, [-0.05] * 4, [0.05] * 4), (MountainCar, [-0.6, 0], [-0.4, 0])):
@@ -96,6 +140,7 @@ def check(games=60):
     task, q = Blackjack(), load(Blackjack)
     out["blackjack_policy"] = [[p, d, a, int(np.argmax(q[task.encode(None, (p, d, a))]))]
                                for p in range(4, 22) for d in range(1, 11) for a in (0, 1)]
+    out["training"] = list(training)
     (ROOT / "tools" / "demo_reference.json").write_text(json.dumps(out), encoding="utf8", newline="\n")
     print("wrote tools/demo_reference.json")
 
@@ -106,7 +151,6 @@ def videos():
     from agents.breakout.task import Breakout
     from agents.lunar_lander.task import LunarLander
     from agents.lunar_lander_guided.task import LunarLanderGuided
-    from argparse import Namespace
     import gymnasium as gym
 
     def record(task, env_id, path, size, fps, every, seeds, max_steps):

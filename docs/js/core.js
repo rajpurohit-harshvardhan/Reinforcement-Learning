@@ -56,6 +56,55 @@
     encode([p, v]) { return [digitize(Math.fround(p), this.position), digitize(Math.fround(v), this.velocity)]; },
   };
 
+  // ---------- Training: common/sarsa.py on Mountain Car ----------
+  const REWARDS = {
+    step: () => -1,
+    position: (p) => Math.trunc(Math.fround(p) * 10) / 10,   // the original script's reward
+  };
+  const plainMath = { random: Math.random, integers: (n) => Math.floor(Math.random() * n) };
+  class MountainCarTrainer {
+    /** epsilon(episode) is the share of random moves; reward is a key of REWARDS. */
+    constructor({ alpha, epsilon, reward, gamma = 0.99, random = plainMath }) {
+      Object.assign(this, { alpha, epsilon, gamma, random, reward: REWARDS[reward] });
+      this.shape = [20, 20, 3]; this.actions = 3; this.episode = 0;
+      this.q = new Float64Array(20 * 20 * 3);
+    }
+    row(state) { const [p, v] = mountainCar.encode(state); return (p * 20 + v) * 3; }
+    bestAt(row) { const q = this.q; let a = q[row + 1] > q[row] ? 1 : 0; if (q[row + 2] > q[row + a]) a = 2; return a; }
+    choose(row, epsilon) { return this.random.random() < epsilon ? this.random.integers(3) : this.bestAt(row); }
+    // the same interface as QTable, so the page can draw a table while it is being learned
+    values([p, v]) { const row = (p * 20 + v) * 3; return Array.from(this.q.subarray(row, row + 3)); }
+    seen(state) { return this.values(state).some((x) => x !== 0); }
+    best([p, v]) { return this.bestAt((p * 20 + v) * 3); }
+
+    /** One training episode. Returns its number of steps. */
+    runEpisode() {
+      const { q, alpha, gamma } = this, epsilon = this.epsilon(this.episode++);
+      let state = mountainCar.start(this.random.random), row = this.row(state), action = this.choose(row, epsilon), steps = 0;
+      while (steps < mountainCar.maxSteps) {
+        state = mountainCar.step(state, action); steps++;
+        const done = mountainCar.done(state), nextRow = this.row(state), nextAction = this.choose(nextRow, epsilon);
+        const future = done ? 0 : gamma * q[nextRow + nextAction];
+        q[row + action] += alpha * (this.reward(state[0]) + future - q[row + action]);
+        row = nextRow; action = nextAction;
+        if (done) break;
+      }
+      return steps;
+    }
+    /** Play without random moves from evenly spread starts. Returns how many games reach the flag. */
+    test(games) {
+      let wins = 0;
+      for (let i = 0; i < games; i++) {
+        let state = [-0.6 + (0.2 * (i + 0.5)) / games, 0];
+        for (let s = 0; s < mountainCar.maxSteps; s++) {
+          state = mountainCar.step(state, this.bestAt(this.row(state)));
+          if (mountainCar.done(state)) { wins++; break; }
+        }
+      }
+      return wins;
+    }
+  }
+
   // ---------- Cards ----------
   const SUITS = ["♥", "♦", "♠", "♣"];
   const FACES = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "A", "J", "Q", "K"];
@@ -145,5 +194,5 @@
     static encode([dealer, highest, lowest, equal]) { return [dealer, highest, lowest, equal + 1]; }
   }
 
-  root.Core = { QTable, linspace, digitize, argmax, cartpole, mountainCar, Blackjack, War, handValue, rank, pip, STICK, HIT, HIGHEST, LOWEST, EQUAL };
+  root.Core = { QTable, linspace, digitize, argmax, cartpole, mountainCar, MountainCarTrainer, Blackjack, War, handValue, rank, pip, STICK, HIT, HIGHEST, LOWEST, EQUAL };
 })(typeof globalThis !== "undefined" ? globalThis : this);
