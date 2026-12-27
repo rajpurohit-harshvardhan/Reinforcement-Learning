@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Games played from a table</title>
+<meta name="description" content="Play Cartpole, Mountain Car, Blackjack and War against reinforcement learning agents, and watch each agent look up its next move.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Games played from a table</h1>
+  <p>These agents learned by trial and error, using a method called SARSA. What each one knows fits in a table: a row for every situation, a score for every move. Play a game and watch the agent look up its next move.</p>
+</header>
+
+<nav aria-label="Games">
+  <a href="#cartpole">Cartpole</a><a href="#mountain-car">Mountain Car</a><a href="#blackjack">Blackjack</a><a href="#war">War</a><a href="#breakout">Breakout</a><a href="#lunar-lander">Lunar Lander</a>
+</nav>
+
+<main>
+<section id="cartpole">
+  <h2>Keep the pole upright</h2>
+  <p class="lead">Push the cart with the arrow keys or the buttons. A round ends when the pole tips past 12° or the cart leaves the track. The agent starts from the same position as you.</p>
+  <div class="cols">
+    <div class="stage">
+      <figure><figcaption>You <output id="cp-you"></output></figcaption><canvas id="cp-you-view" role="img" aria-label="Your cart and pole"></canvas></figure>
+      <figure><figcaption>Agent <output id="cp-agent"></output></figcaption><canvas id="cp-agent-view" role="img" aria-label="The agent's cart and pole"></canvas></figure>
+      <div class="pad"><button id="cp-left" class="arrow">← Left</button><button id="cp-right" class="arrow">Right →</button></div>
+      <div class="row"><button id="cp-start" class="main">Start</button><button id="cp-watch">Watch the agent only</button>
+        <label>Speed <select id="cp-speed"><option value="0.35">Slow</option><option value="0.6" selected>Medium</option><option value="1">Real time</option></select></label></div>
+      <p class="status" id="cp-status" role="status"></p>
+    </div>
+    <div class="brain">
+      <h3>What the agent looks up</h3>
+      <div id="cp-q" class="q"></div>
+      <canvas id="cp-grid" class="grid" role="img" aria-label="The agent's move for each pole angle and rotation speed"></canvas>
+      <p class="note">One layer of its table, for the cart's current position. Dark squares are situations it never learned about. There is no "do nothing" in this game, so when you press nothing your pushes alternate.</p>
+    </div>
+  </div>
+</section>
+
+<section id="mountain-car">
+  <h2>Rock the car up the hill</h2>
+  <p class="lead">The engine is too weak to drive straight up. Use the arrow keys or the buttons to roll back and forth until you reach the flag. You have 1,000 steps.</p>
+  <div class="cols">
+    <div class="stage">
+      <figure><figcaption>You <output id="mc-you"></output></figcaption><canvas id="mc-you-view" role="img" aria-label="Your car in the valley"></canvas></figure>
+      <figure><figcaption>Agent <output id="mc-agent"></output></figcaption><canvas id="mc-agent-view" role="img" aria-label="The agent's car in the valley"></canvas></figure>
+      <div class="pad"><button id="mc-left" class="arrow">← Left</button><button id="mc-right" class="arrow">Right →</button></div>
+      <div class="row"><button id="mc-start" class="main">Start</button><button id="mc-watch">Watch the agent only</button>
+        <label>Speed <select id="mc-speed"><option value="1">Slow</option><option value="2" selected>Medium</option><option value="4">Fast</option></select></label></div>
+      <p class="status" id="mc-status" role="status"></p>
+    </div>
+    <div class="brain">
+      <h3>What the agent looks up</h3>
+      <div id="mc-q" class="q"></div>
+      <canvas id="mc-grid" class="grid" role="img" aria-label="The agent's move for each position and speed"></canvas>
+      <p class="note">This is its whole table: 20 positions by 20 speeds. The white square is where the car is now.</p>
+    </div>
+  </div>
+</section>
+
+<section id="blackjack">
+  <h2>Beat the dealer to 21</h2>
+  <p class="lead">Hit for another card or stick with what you have. The dealer draws up to 17.</p>
+  <div class="cols">
+    <div class="stage felt">
+      <p class="who">Dealer <output id="bj-dealer-total"></output></p><div class="cards" id="bj-dealer"></div>
+      <p class="who">You <output id="bj-player-total"></output></p><div class="cards" id="bj-player"></div>
+      <p class="status" id="bj-status" role="status"></p>
+      <div class="row"><button id="bj-hit" class="main">Hit</button><button id="bj-stick" class="main">Stick</button><button id="bj-deal">Deal</button></div>
+      <table><caption>Hands so far</caption><thead><tr><th></th><th>Won</th><th>Tied</th><th>Lost</th></tr></thead><tbody id="bj-tally"></tbody></table>
+      <div class="row"><button id="bj-auto">Let the agent play 1,000 hands</button></div>
+    </div>
+    <div class="brain">
+      <h3>What the agent looks up</h3>
+      <div id="bj-q" class="q"></div>
+      <canvas id="bj-grid" class="grid" role="img" aria-label="The agent's move for each hand total and dealer card"></canvas>
+      <p class="note" id="bj-note"></p>
+    </div>
+  </div>
+</section>
+
+<section id="war">
+  <h2>Take every card</h2>
+  <p class="lead">The dealer shows a card. Beat it and it joins your hand; lose and yours is gone. Match it and you go to war, with six more cards at stake.</p>
+  <div class="cols">
+    <div class="stage felt">
+      <div class="duel"><div><p class="who">Dealer shows</p><div class="cards" id="war-shown"></div></div><div><p class="who">Last round</p><p id="war-last"></p></div></div>
+      <div class="bar" aria-hidden="true"><i id="war-bar"></i></div>
+      <p class="who"><output id="war-count"></output></p>
+      <div class="cards small" id="war-hand"></div>
+      <div class="row"><button id="war-0" class="main">Highest</button><button id="war-1" class="main">Lowest</button><button id="war-2" class="main">Equal</button></div>
+      <p class="status" id="war-status" role="status"></p>
+      <div class="row"><button id="war-auto">Let the agent finish</button><button id="war-new">New game</button></div>
+    </div>
+    <div class="brain">
+      <h3>What the agent looks up</h3>
+      <div id="war-q" class="q"></div>
+      <canvas id="war-grid" class="grid" role="img" aria-label="The agent's move for each dealer card and highest card"></canvas>
+      <p class="note" id="war-note"></p>
+      <p class="note">War favours the player: random moves win about three games in four. The agent rarely loses, but it can get stuck until the game is stopped at 10,000 rounds.</p>
+    </div>
+  </div>
+</section>
+
+<section id="breakout">
+  <h2>Two ways to play Breakout</h2>
+  <p class="lead">Breakout was too hard for this kind of agent to work out alone, so hand-written rules guided its training by moving the paddle to where the ball would land. These are recordings, at double speed.</p>
+  <div class="pair">
+    <figure><video src="media/breakout_table.webm" controls muted loop playsinline preload="metadata" width="320" height="420"></video><figcaption><b>267 points: the agent's table alone</b>It plays with what it picked up from the rules. This is the game's standard opening. After a few random opening moves, the same table typically scores about 29.</figcaption></figure>
+    <figure><video src="media/breakout_rules.webm" controls muted loop playsinline preload="metadata" width="320" height="420"></video><figcaption><b>406 points: the guiding rules</b>No table here. The rules predict the landing spot, and make a few random moves whenever the score stalls.</figcaption></figure>
+  </div>
+</section>
+
+<section id="lunar-lander">
+  <h2>What you show the agent matters</h2>
+  <p class="lead">Both agents learn with SARSA. The difference that matters is what they can see. Each recording shows three attempts in a row, from the same three starts.</p>
+  <div class="pair wide">
+    <figure><video src="media/lander_report.webm" controls muted loop playsinline preload="metadata" width="480" height="320"></video><figcaption><b>Sees falling speed and spin</b>The original project's agent. It can't tell where the pad is or which way it is leaning, and it crashes.</figcaption></figure>
+    <figure><video src="media/lander_guided.webm" controls muted loop playsinline preload="metadata" width="480" height="320"></video><figcaption><b>Sees how far to turn and how much to brake</b>Added after the project. It landed 189 of 200 test flights. The turn and braking formulas come from Gymnasium's own lander controller.</figcaption></figure>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Built from the code for an MSc project in Computer Science at the University of Regina, "Applying Reinforcement Learning to Interactive Computer Games" (2025). The first four games run in your browser with the project's trained tables. <a href="https://github.com/rajpurohit-harshvardhan/Reinforcement-Learning">Code and details on GitHub</a></p>
+</footer>
+<script src="js/core.js"></script>
+<script src="data/tables.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
