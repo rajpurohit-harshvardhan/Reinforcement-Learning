@@ -4,10 +4,13 @@ Run from the repository root:
     python tools/build_demo.py tables     Q-tables as docs/data/tables.js
     python tools/build_demo.py videos     Breakout and Lunar Lander recordings (needs opencv-python)
     python tools/build_demo.py check      reference games for tools/check_demo.mjs
+    python tools/build_demo.py stamp      version codes in docs/index.html; run after changing any .js or .css file
 """
 from pathlib import Path
+import hashlib
 import io
 import json
+import re
 import sys
 from argparse import Namespace
 from concurrent.futures import ProcessPoolExecutor
@@ -50,6 +53,20 @@ def tables():
     text = "/* Built by tools/build_demo.py from models/ */\nglobalThis.TABLES = " + json.dumps(out, separators=(",", ":")) + ";\n"
     (DOCS / "data" / "tables.js").write_text(text, encoding="utf8", newline="\n")
     print(f"tables.js: {len(text) // 1024} KB")
+    stamp()
+
+
+def stamp():
+    """Put a code from each file's content in its link, so browsers never mix old and new files."""
+    page = DOCS / "index.html"
+
+    def link(match):
+        content = (DOCS / match[2]).read_bytes().replace(b"\r\n", b"\n")
+        return f'{match[1]}="{match[2]}?v={hashlib.sha256(content).hexdigest()[:8]}"'
+
+    text = re.sub(r'(src|href)="([\w/]+\.(?:js|css))(?:\?v=\w+)?"', link, page.read_text(encoding="utf8"))
+    page.write_text(text, encoding="utf8", newline="\n")
+    print("stamped docs/index.html")
 
 
 class PlainRandom:
@@ -194,7 +211,7 @@ def videos():
 
 
 if __name__ == "__main__":
-    commands = {"tables": tables, "check": check, "videos": videos}
+    commands = {"tables": tables, "check": check, "videos": videos, "stamp": stamp}
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         raise SystemExit(__doc__)
     commands[sys.argv[1]]()

@@ -1,5 +1,6 @@
 // Checks that the browser games behave like the Python ones.
 // Run: python tools/build_demo.py check && node tools/check_demo.mjs
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 await import("../docs/js/core.js");
 await import("../docs/data/tables.js");
@@ -8,6 +9,11 @@ const table = Object.fromEntries(Object.entries(globalThis.TABLES).map(([k, v]) 
 const reference = JSON.parse(readFileSync(new URL("./demo_reference.json", import.meta.url)));
 let failed = false;
 const report = (name, bad, total, extra = "") => { failed ||= bad > 0; console.log(`${bad ? "FAIL" : "ok  "} ${name}: ${total - bad}/${total} match ${extra}`); };
+
+const read = (path) => readFileSync(new URL(`../docs/${path}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
+const links = [...read("index.html").matchAll(/(?:src|href)="([\w/]+\.(?:js|css))(?:\?v=(\w+))?"/g)];
+report("version codes in index.html", links.filter(([, path, code]) => createHash("sha256").update(read(path)).digest("hex").slice(0, 8) !== code).length,
+  links.length, "(if not, run: python tools/build_demo.py stamp)");
 
 for (const [name, game] of [["cartpole", cartpole], ["mountain_car", mountainCar]]) {
   let bad = 0, drift = 0;
