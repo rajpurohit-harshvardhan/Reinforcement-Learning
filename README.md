@@ -24,6 +24,8 @@ python tools/build_demo.py check
 node tools/check_demo.mjs
 ```
 
+After changing a script or style file in `docs/`, run `python tools/build_demo.py stamp`. It updates the version codes that stop browsers from using old copies.
+
 `python tools/build_demo.py videos` records the clips again and needs `opencv-python`.
 
 ## Setup
