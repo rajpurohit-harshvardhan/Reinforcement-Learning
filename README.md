@@ -12,9 +12,11 @@ Every agent uses **tabular SARSA**: the game state is split into bins, and a tab
 
 ## Demo
 
-`docs/` is a static page where you can play Cartpole, Mountain Car, Blackjack and War next to the trained agents and see each agent look up its next move. It also has recordings of Breakout and Lunar Lander. Open `docs/index.html` in a browser; there is nothing to install.
+**[Play it in your browser](https://rajpurohit-harshvardhan.github.io/Reinforcement-Learning/)**
 
-The browser games are JavaScript copies that use the Q-tables in `models/`. To rebuild the data and check that they still match the Python versions (needs Node.js):
+`docs/` is a static page where you can play Cartpole, Mountain Car, Blackjack and War next to the trained agents and see each agent look up its next move. You can also train a Mountain Car agent in the page, with your choice of reward, exploration and learning rate, and watch recordings of Breakout and Lunar Lander. To run it locally, open `docs/index.html` in a browser; there is nothing to install.
+
+The browser games and the training are JavaScript copies of the Python code. The games use the Q-tables in `models/`. To rebuild the data and check that they still match the Python versions (needs Node.js):
 
 ```
 python tools/build_demo.py tables
@@ -148,7 +150,7 @@ python -m agents.lunar_lander_guided.play --episodes 200 --seed 777
 
 ## Retraining with this code
 
-Of the report's agents, only Mountain Car has been retrained in full (`--seed 0`). With the report's settings, 98 of 100 games reach the top, in 404 steps on average. With `--reward position` and the report's ε schedule, none do. The other defaults are not confirmed to reproduce the reported results.
+Of the report's agents, only Mountain Car has been retrained in full (`--seed 0`). With the report's settings, 98 of 100 games reach the top, in 404 steps on average. With `--reward position` and the report's ε schedule, none do, but results vary a lot between runs: six runs of the browser version, which matches the Python training, reached the top in 0, 97, 0, 71, 85 and 38 of 100 games. The other defaults are not confirmed to reproduce the reported results.
 
 ## Layout
 
