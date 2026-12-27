@@ -71,6 +71,8 @@ The reported scores do match the *training* games, which are played by hand-writ
 
 The original training script also prints the highest training score. This suggests that 844 is a training score, but doesn't prove it.
 
+So there are two separate results: what the rules score while training, and what the Q-table scores on its own afterwards. `experiments/breakout_comparison.py` measures both, with and without guidance.
+
 Breakout without frame skipping is deterministic, so replays repeat. Scores are also fragile: waiting 7 frames at the start drops the score of `models/breakout.pkl` from 267 to 21.
 
 **Lunar Lander.** None of the saved two-variable tables landed in 100 games each, using the bins from each original script. The heuristic controller in `using_tanh_function.py` lands 94 of 100, so it doesn't explain 5 of 20 either. The closest match is a looser definition: with the tanh scripts' bins, two tables end 15 and 19 of 100 games with both legs touching the ground, although the environment scores those games as crashes.
@@ -81,7 +83,7 @@ Breakout without frame skipping is deterministic, so replays repeat. Scores are 
 
 ### In the original scripts
 
-- **Training by hand-written rules (Breakout).** Non-random training actions come from rules that follow the predicted landing position, not from the Q-table. The table learns from a teacher, so this isn't pure on-policy SARSA. `--behaviour qtable` gives plain SARSA.
+- **Guided training (Breakout).** This is deliberate: the agent is not expected to work out Breakout on its own. Non-random training actions come from rules that follow the predicted landing position, and the Q-table learns from those games. It is therefore SARSA with a teacher, not pure on-policy SARSA. `--behaviour qtable` turns the rules off.
 - **Random training (Lunar Lander).** The scripts contain similar rules, but the decayed epsilon never reached the function that picks actions. Epsilon stayed at 1, so every training action was random. The new code applies the decay, so the rules now run.
 - **Lunar Lander playback.** In `using_tanh_function.py`, `play()` takes every action after the first from a heuristic controller, not the Q-table. The code doesn't show which script produced the reported landings.
 - **Cartpole.** The script trained for 10,000 episodes with a fixed ε of 0.1. The report also mentions 200 and 1,000 step caps; `CartPole-v1` ends at 500.
