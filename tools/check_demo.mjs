@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 await import("../docs/js/core.js");
 await import("../docs/data/tables.js");
-const { QTable, cartpole, mountainCar, Blackjack, War } = globalThis.Core;
+const { QTable, cartpole, mountainCar, MountainCarTrainer, Blackjack, War } = globalThis.Core;
 const table = Object.fromEntries(Object.entries(globalThis.TABLES).map(([k, v]) => [k, new QTable(v)]));
 const reference = JSON.parse(readFileSync(new URL("./demo_reference.json", import.meta.url)));
 let failed = false;
@@ -29,6 +29,17 @@ for (const ref of reference.war) {
   if (game.rounds !== ref.rounds || game.result !== ref.result || game.player.length !== ref.player) bad++;
 }
 report("war", bad, reference.war.length, "(rounds, result and cards left)");
+
+let badRuns = 0, largest = 0;
+for (const ref of reference.training) {
+  const integers = plainRandom(ref.seed), random = { integers, random: () => integers(2147483647) / 2147483647 };
+  const trainer = new MountainCarTrainer({ alpha: ref.alpha, reward: ref.reward, epsilon: (i) => ref.epsilon[i], random });
+  const sameSteps = ref.steps.every((steps) => trainer.runEpisode() === steps);
+  const error = Math.max(...ref.q.map((v, i) => Math.abs(v - trainer.q[i])));
+  largest = Math.max(largest, error);
+  if (!sameSteps || error > 1e-6) badRuns++;
+}
+report("mountain car training", badRuns, reference.training.length, `(400 episodes each: every episode's steps and the final table, largest difference ${largest.toExponential(1)})`);
 
 report("blackjack policy", reference.blackjack_policy.filter(([p, d, a, action]) => table.blackjack.best(Blackjack.encode([p, d, a])) !== action).length, reference.blackjack_policy.length);
 const count = { 1: 0, 0: 0, "-1": 0 }, hands = 200000, random = plainRandom(12345);

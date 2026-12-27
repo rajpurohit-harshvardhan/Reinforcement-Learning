@@ -58,6 +58,32 @@
       <p class="note">This is its whole table: 20 positions by 20 speeds. The white square is where the car is now.</p>
     </div>
   </div>
+
+  <h2 class="next" id="train">Now train your own</h2>
+  <p class="lead">This agent starts with an empty table and learns in your browser over 10,000 attempts. Change how it learns and see what happens. The first settings are the ones in the project report.</p>
+  <div class="cols">
+    <div class="stage">
+      <div class="settings">
+        <label for="tr-reward">Reward <select id="tr-reward"><option value="step">−1 per step</option><option value="position">Position</option></select></label>
+        <label for="tr-explore">Random moves <select id="tr-explore"><option value="falls">Fade out halfway</option><option value="ten">Always 10%</option><option value="none">None</option><option value="always">All</option></select></label>
+        <label for="tr-alpha">Learning rate <select id="tr-alpha"><option>0.01</option><option>0.1</option><option>0.5</option><option selected>0.99</option></select></label>
+      </div>
+      <div class="row"><button id="tr-go" class="main">Train</button><button id="tr-skip" disabled>Skip to the end</button></div>
+      <p class="status" id="tr-status" role="status">Ready to train.</p>
+      <figure><figcaption>Test drive with the table so far <output id="tr-progress"></output></figcaption><canvas id="tr-car" role="img" aria-label="A car driven by the table being learned"></canvas></figure>
+      <figure><figcaption>Test games that reach the flag</figcaption><canvas id="tr-chart" role="img" aria-label="Chart of test games that reach the flag during training"></canvas></figure>
+      <p class="note">Every 200 attempts, the agent plays 20 test games with no random moves. The grey line is your previous run.</p>
+    </div>
+    <div class="brain">
+      <h3>The table it is learning</h3>
+      <p class="legend"><span><i style="background:var(--left)"></i>Push left</span><span><i style="background:var(--idle)"></i>Coast</span><span><i style="background:var(--right)"></i>Push right</span></p>
+      <canvas id="tr-grid" class="grid" role="img" aria-label="The table being learned"></canvas>
+      <table id="tr-runs" hidden><caption>Your runs</caption><thead><tr><th>Reward</th><th>Random</th><th>Rate</th><th>Reached flag</th></tr></thead><tbody id="tr-list"></tbody></table>
+    </div>
+  </div>
+  <h3 class="next">Things to try</h3>
+  <div class="tries" id="tr-tries"></div>
+  <p class="note">Each score is the number of test games won out of 100 after training. Runs with the same settings can end differently, because the random moves and starting positions differ.</p>
 </section>
 
 <section id="blackjack">
