@@ -13,3 +13,4 @@ venv/
 # (Tables already tracked under experiments/ stay tracked.)
 *.pkl
 !models/*.pkl
+models/comparison/
