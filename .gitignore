@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Q-tables: only the reference tables in models/ are committed on purpose.
+# (Tables already tracked under experiments/ stay tracked.)
+*.pkl
+!models/*.pkl
+models/comparison/
