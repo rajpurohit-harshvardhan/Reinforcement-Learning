@@ -60,7 +60,7 @@ Settings and results are the report's. Where the report gives two values, the de
 | Lunar Lander | 0 of 40 land | **no** |
 | Atari Breakout | 267 | **no** |
 
-**Breakout.** All 40 saved tables were replayed, on both the v4 and v5 environments. The best score is 414, from `experiments/breakout/trained_data/breakout_predicted_conditions_5k_reward.pkl`. It reads positions from the screen image and has no velocity, so it isn't the state described in the report. No table came near 844.
+**Breakout.** All 42 saved tables were replayed, on both the v4 and v5 environments. The best score is 414, from `experiments/breakout/trained_data/breakout_predicted_conditions_5k_reward.pkl`. It reads positions from the screen image and has no velocity, so it isn't the state described in the report. No table came near 844.
 
 The reported scores do match the *training* games, which are played by hand-written rules plus some random moves (see below), not by the Q-table:
 
